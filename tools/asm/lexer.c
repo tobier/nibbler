@@ -18,15 +18,30 @@
 #if DEV_DEBUG
 static const char *const token_names[] = 
 {
-    [TOKEN_NAME]   = "TOKEN_NAME",
-    [TOKEN_NUMBER] = "TOKEN_NUMBER",
-    [TOKEN_END]    = "TOKEN_END",
-    [TOKEN_ERROR]  = "TOKEN_ERROR",
+    [TOKEN_LABEL]  = "LABEL",
+    [TOKEN_NAME]   = "NAME",
+    [TOKEN_NUMBER] = "NUMBER",
+    [TOKEN_END]    = "END",
+    [TOKEN_ERROR]  = "ERROR",
 };
 
 void debug_print_token(Token token, int line, int offset)
 {
-    fprintf(stderr, "[LEXER] %d:%d - %s\n", line, offset, token_names[token.type]);
+    fprintf(stderr, "[LEXER] %d:%d - %s", line, offset, token_names[token.type]);
+
+    switch (token.type) {
+    case TOKEN_NUMBER:
+        fprintf(stderr, " (%d)", token.number);
+        break;
+    case TOKEN_LABEL:
+    case TOKEN_NAME:
+        fprintf(stderr, " (%s)", token.text);
+        break;
+    default:
+        break;
+    }
+
+    fputc('\n', stderr);
 }
 #endif
 
@@ -63,6 +78,12 @@ Token lexer_next_token(Lexer *lx)
             memcpy(token.text, start, len);
             token.text[len] = '\0';
             token.type = TOKEN_NAME;
+
+            if (*p == ':') // Is the name a label?
+            {
+                token.type = TOKEN_LABEL;
+                p++;
+            }
         }
     }
     else if (isdigit((unsigned char)*p) || (*p == '-' && isdigit((unsigned char)p[1])))  // Start of a number?
