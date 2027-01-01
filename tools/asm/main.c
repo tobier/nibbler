@@ -25,7 +25,7 @@ int assemble_file(FILE *in_file, FILE *out_file)
         line_no++;
 
 #if DEV_DEBUG
-        fprintf(stderr, "[DEBUG] main NEW LINE %d: %.*s\n", line_no, (int)strcspn(line, "\r\n"), line);
+        fprintf(stderr, "[LEXER] NEW LINE %d: %.*s\n", line_no, (int)strcspn(line, "\r\n"), line);
 #endif
 
         Lexer lx = { .start = line, .cursor = line, .line_no = line_no };
@@ -36,7 +36,7 @@ int assemble_file(FILE *in_file, FILE *out_file)
         } while (token.type != TOKEN_END && token.type != TOKEN_ERROR);
 
 #if DEV_DEBUG
-        fprintf(stderr, "[DEBUG] main END LINE %d\n", line_no);
+        fprintf(stderr, "[LEXER] main END LINE %d\n", line_no);
 #endif
     }
 

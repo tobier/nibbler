@@ -26,7 +26,7 @@ static const char *const token_names[] =
 
 void debug_print_token(Token token, int line, int offset)
 {
-    fprintf(stderr, "[DEBUG] lexer %d:%d - %s\n", line, offset, token_names[token.type]);
+    fprintf(stderr, "[LEXER] %d:%d - %s\n", line, offset, token_names[token.type]);
 }
 #endif
 
@@ -65,7 +65,7 @@ Token lexer_next_token(Lexer *lx)
             token.type = TOKEN_NAME;
         }
     }
-    else if (isdigit((unsigned char)*p) || *p == '-' && isdigit((unsigned char)p[1]))  // Start of a number?
+    else if (isdigit((unsigned char)*p) || (*p == '-' && isdigit((unsigned char)p[1])))  // Start of a number?
     {
         const char *digits = (*p == '-') ? p + 1 : p;
         int base = 10; // TODO: support hex and binary

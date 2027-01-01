@@ -1,13 +1,18 @@
 CC     ?= cc
 CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -g
 
-BUILD := build
+ifdef DEBUG
+BUILD  := build/debug
+CFLAGS += -DDEV_DEBUG
+else
+BUILD  := build
+endif
 
 ASM      := $(BUILD)/asm
 ASM_SRCS := $(wildcard tools/asm/*.c)
 ASM_OBJS := $(ASM_SRCS:%.c=$(BUILD)/%.o)
 
-.PHONY: all asm test clean
+.PHONY: all asm debug run-debug test clean
 
 all: asm
 
@@ -19,6 +24,10 @@ $(ASM): $(ASM_OBJS)
 $(BUILD)/%.o: %.c
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) -MMD -MP -c -o $@ $<
+
+# Build with DEV_DEBUG defined, as build/debug/asm
+debug:
+	@$(MAKE) --no-print-directory DEBUG=1 asm
 
 test: $(ASM)
 	@mkdir -p $(BUILD)/tests
@@ -36,6 +45,6 @@ test: $(ASM)
 	exit $$fail
 
 clean:
-	rm -rf $(BUILD)
+	@rm -rf build
 
 -include $(ASM_OBJS:.o=.d)

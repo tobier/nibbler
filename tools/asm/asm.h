@@ -9,9 +9,6 @@
  * Copyright (c) 2027 Tobias Eriksson
  */
 
-// Enable to print useful debugging info during development
-#define DEV_DEBUG 0
-
 typedef enum
 {
     TOKEN_NAME,   // A mnemonic or label reference
