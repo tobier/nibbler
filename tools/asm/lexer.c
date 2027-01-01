@@ -19,22 +19,22 @@
 static const char *const token_names[] = 
 {
     [TOKEN_LABEL]  = "LABEL",
-    [TOKEN_NAME]   = "NAME",
+    [TOKEN_TEXT]   = "TEXT",
     [TOKEN_NUMBER] = "NUMBER",
     [TOKEN_END]    = "END",
     [TOKEN_ERROR]  = "ERROR",
 };
 
-void debug_print_token(Token token, int line, int offset)
+void debug_print_token(Token token, int line, int col)
 {
-    fprintf(stderr, "[LEXER] %d:%d - %s", line, offset, token_names[token.type]);
+    fprintf(stderr, "[LEXER] %d:%d - %s", line, col, token_names[token.type]);
 
     switch (token.type) {
     case TOKEN_NUMBER:
         fprintf(stderr, " (%d)", token.number);
         break;
     case TOKEN_LABEL:
-    case TOKEN_NAME:
+    case TOKEN_TEXT:
         fprintf(stderr, " (%s)", token.text);
         break;
     default:
@@ -56,13 +56,14 @@ Token lexer_next_token(Lexer *lx)
     while ((*p == ' ') || (*p == '\t'))
         p++; // Skip whitespaces
 
-    int token_col = (int)(p - lx->start) + 1;
 
+    // Whitespace, newlines or start of comment
     if (*p == '\0' || *p == '\n' || *p == '\r' || *p == ';')
     {
         token.type = TOKEN_END; // EOS, newline or comment
     }
-    else if (isalpha((unsigned char)*p)) // Start of a name ?
+    // Text, either an mnemonic, label or label reference
+    else if (isalpha((unsigned char)*p))
     {
         const char *start = p;
         while (isalnum((unsigned char)*p) || *p == '_')
@@ -71,22 +72,23 @@ Token lexer_next_token(Lexer *lx)
         size_t len = (size_t)(p - start);
         if (len >= sizeof token.text)
         {
-            token.type = TOKEN_ERROR; // Name is too long
+            token.type = TOKEN_ERROR; // Text is too long
         } 
         else
         {
             memcpy(token.text, start, len);
             token.text[len] = '\0';
-            token.type = TOKEN_NAME;
+            token.type = TOKEN_TEXT;
 
-            if (*p == ':') // Is the name a label?
+            if (*p == ':') // Is the text a label declaration?
             {
                 token.type = TOKEN_LABEL;
                 p++;
             }
         }
     }
-    else if (isdigit((unsigned char)*p) || (*p == '-' && isdigit((unsigned char)p[1])))  // Start of a number?
+    // Decimal numbers, with a leading minus for negative
+    else if (isdigit((unsigned char)*p) || (*p == '-' && isdigit((unsigned char)p[1])))
     {
         const char *digits = (*p == '-') ? p + 1 : p;
         int base = 10; // TODO: support hex and binary
@@ -100,10 +102,9 @@ Token lexer_next_token(Lexer *lx)
         p = end; // Continue next token after the parsed number
     }
 
-    // TODO: check other types
-
 #if DEV_DEBUG
-    debug_print_token(token, lx->line_no, token_col);
+    int offset = (int)(p - lx->start) + 1;
+    debug_print_token(token, lx->line_no, offset);
 #endif
 
     lx->cursor = p;

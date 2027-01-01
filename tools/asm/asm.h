@@ -12,7 +12,7 @@
 typedef enum
 {
     TOKEN_LABEL,  // A named label
-    TOKEN_NAME,   // A mnemonic or label reference
+    TOKEN_TEXT,   // A mnemonic or label reference
     TOKEN_NUMBER, // A number
     TOKEN_END,    // End of a line, or comment
     TOKEN_ERROR   // An error during tokenization
