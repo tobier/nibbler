@@ -9,9 +9,39 @@
 
 #include <errno.h>
 #include <stdlib.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+
+#include "asm.h"
+
+int assemble_file(FILE *in_file, FILE *out_file)
+{
+    char line[256];
+    int line_no = 0;
+
+    // TODO: just tokenizes the file but does nothing
+    while(fgets(line, sizeof line, in_file))
+    {
+        line_no++;
+
+#if DEV_DEBUG
+        fprintf(stderr, "[DEBUG] main NEW LINE %d: %.*s\n", line_no, (int)strcspn(line, "\r\n"), line);
+#endif
+
+        Lexer lx = { .start = line, .cursor = line, .line_no = line_no };
+        Token token;
+
+        do {
+            token = lexer_next_token(&lx);
+        } while (token.type != TOKEN_END && token.type != TOKEN_ERROR);
+
+#if DEV_DEBUG
+        fprintf(stderr, "[DEBUG] main END LINE %d\n", line_no);
+#endif
+    }
+
+    return -1;
+}
 
 int main(int argc, char **argv)
 {
@@ -33,6 +63,13 @@ int main(int argc, char **argv)
     {
         fprintf(stderr, "%s: %s\n", argv[2], strerror(errno));
         return EXIT_FAILURE;
+    }
+
+    // TODO: proper error handling
+    int error = assemble_file(in, out);
+    if (error)
+    {
+        fprintf(stderr, "%s: %s\n", argv[1], "failed to assemble file");
     }
 
     if (fclose(in))
