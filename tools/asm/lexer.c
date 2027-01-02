@@ -15,38 +15,7 @@
 
 #include "asm.h"
 
-#if DEV_DEBUG
-static const char *const token_names[] = 
-{
-    [TOKEN_LABEL]  = "LABEL",
-    [TOKEN_TEXT]   = "TEXT",
-    [TOKEN_NUMBER] = "NUMBER",
-    [TOKEN_END]    = "END",
-    [TOKEN_ERROR]  = "ERROR",
-};
-
-void debug_print_token(Token token, int line, int col)
-{
-    fprintf(stderr, "[LEXER] %d:%d - %s", line, col, token_names[token.type]);
-
-    switch (token.type) {
-    case TOKEN_NUMBER:
-        fprintf(stderr, " (%d)", token.number);
-        break;
-    case TOKEN_LABEL:
-    case TOKEN_TEXT:
-        fprintf(stderr, " (%s)", token.text);
-        break;
-    default:
-        break;
-    }
-
-    fputc('\n', stderr);
-}
-#endif
-
 // TODO: Fix current limitations
-// - Doesn't accept labels ("label:")
 // - Doesn't accept anything than base 10 numbers
 Token lexer_next_token(Lexer *lx)
 {
@@ -56,6 +25,7 @@ Token lexer_next_token(Lexer *lx)
     while ((*p == ' ') || (*p == '\t'))
         p++; // Skip whitespaces
 
+    token.offset = (size_t)(p - lx->start); // Save the position of the token
 
     // Whitespace, newlines or start of comment
     if (*p == '\0' || *p == '\n' || *p == '\r' || *p == ';')
@@ -101,11 +71,6 @@ Token lexer_next_token(Lexer *lx)
 
         p = end; // Continue next token after the parsed number
     }
-
-#if DEV_DEBUG
-    int offset = (int)(p - lx->start) + 1;
-    debug_print_token(token, lx->line_no, offset);
-#endif
 
     lx->cursor = p;
     return token;

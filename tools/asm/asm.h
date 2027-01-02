@@ -9,6 +9,8 @@
  * Copyright (c) 2027 Tobias Eriksson
  */
 
+#pragma region Lexer
+
 typedef enum
 {
     TOKEN_LABEL,  // A named label
@@ -21,6 +23,7 @@ typedef enum
 typedef struct
 {
     TokenType type;
+    int       offset;
     union 
     {
         char text[32];
@@ -29,9 +32,12 @@ typedef struct
 } Token;
 
 typedef struct {
-    const char *start;     /* beginning of the line */
-    const char *cursor;    /* current position */
-    int         line_no;
+    const char *filename;    /* the file we're assembling */
+    int         line_no;      /* the line number */
+    const char *start;       /* beginning of the line */
+    const char *cursor;      /* current position */
 } Lexer;
 
 Token lexer_next_token(Lexer *lx);
+
+#pragma endregion

@@ -16,7 +16,7 @@ ASM_OBJS := $(ASM_SRCS:%.c=$(BUILD)/%.o)
 
 all: asm
 
-asm: $(ASM)
+asm: $(ASM) ; @:
 
 $(ASM): $(ASM_OBJS)
 	$(CC) $(LDFLAGS) -o $@ $^
@@ -28,6 +28,11 @@ $(BUILD)/%.o: %.c
 # Build with DEV_DEBUG defined, as build/debug/asm
 debug:
 	@$(MAKE) --no-print-directory DEBUG=1 asm
+
+# Usage: make run-debug SRC=tests/asm/ldi.asm
+run-debug: debug
+	@test -n "$(SRC)" || { echo "usage: make run-debug SRC=file.asm"; exit 1; }
+	@./build/debug/asm $(SRC) build/debug/out.bin
 
 test: $(ASM)
 	@mkdir -p $(BUILD)/tests
