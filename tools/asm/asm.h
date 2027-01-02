@@ -14,11 +14,13 @@
 typedef enum
 {
     TOKEN_LABEL,  // A named label
-    TOKEN_TEXT,   // A mnemonic or label reference
+    TOKEN_NAME,   // A mnemonic or label reference
     TOKEN_NUMBER, // A number
     TOKEN_END,    // End of a line, or comment
     TOKEN_ERROR   // An error during tokenization
 } TokenType;
+
+#define TOKEN_TEXT_MAX_LENGTH 32
 
 typedef struct
 {
@@ -26,7 +28,7 @@ typedef struct
     int       offset;
     union 
     {
-        char text[32];
+        char text[TOKEN_TEXT_MAX_LENGTH];
         int  number;
     };
 } Token;

@@ -7,12 +7,15 @@
  * Copyright (c) 2027 Tobias Eriksson
  */
 
-#include "asm.h"
-
-#include <stdbool.h>
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
+
+#include "asm.h"
+#include "error.h"
+
+int error_count = 0;
 
 void on_error(const Lexer *lx, int offset, const char *fmt, ...)
 {
@@ -33,11 +36,27 @@ void on_error(const Lexer *lx, int offset, const char *fmt, ...)
     for (int i = 0; i < offset; i++)
         fputc(lx->start[i] == '\t' ? '\t' : ' ', stderr);
     fputs("^\n", stderr);
+
+    error_count++;
 }
 
-bool error_unexpected(const Lexer *lx, const Token *tok, const char *expected)
+void error_name_too_long(const Lexer *lx, const Token *tok)
+{
+    on_error(lx, tok->offset, "name too long, can be at most %d characters", TOKEN_TEXT_MAX_LENGTH - 1);
+}
+
+void error_invalid_number_format(const Lexer *lx, const Token *tok)
+{
+    on_error(lx, tok->offset, "invalid number");
+}
+
+void error_number_out_of_range(const Lexer *lx, const Token *tok)
+{
+    on_error(lx, tok->offset, "number of out range");
+}
+
+void error_unexpected(const Lexer *lx, const Token *tok, const char *expected)
 {
     if (tok->type != TOKEN_ERROR)
         on_error(lx, tok->offset, "expected %s", expected);
-    return false;
 }

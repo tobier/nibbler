@@ -9,11 +9,14 @@
  */
 
 #include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "asm.h"
+#include "error.h"
 
 // TODO: Fix current limitations
 // - Doesn't accept anything than base 10 numbers
@@ -42,13 +45,13 @@ Token lexer_next_token(Lexer *lx)
         size_t len = (size_t)(p - start);
         if (len >= sizeof token.text)
         {
-            token.type = TOKEN_ERROR; // Text is too long
+            error_name_too_long(lx, &token);
         } 
         else
         {
             memcpy(token.text, start, len);
             token.text[len] = '\0';
-            token.type = TOKEN_TEXT;
+            token.type = TOKEN_NAME;
 
             if (*p == ':') // Is the text a label declaration?
             {
@@ -66,8 +69,19 @@ Token lexer_next_token(Lexer *lx)
         char *end;
         long value = strtol(digits, &end, base);
 
-        token.type = TOKEN_NUMBER;
-        token.number = (int)value;
+        if (end == p)
+        {
+            error_invalid_number_format(lx, &token);
+        }
+        else if (errno == ERANGE || value < INT_MIN || value > INT_MAX)
+        {
+            error_number_out_of_range(lx, &token);
+        } 
+        else
+        {
+            token.type = TOKEN_NUMBER;
+            token.number = (int)value;
+        }
 
         p = end; // Continue next token after the parsed number
     }
