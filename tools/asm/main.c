@@ -7,13 +7,13 @@
  * Copyright (c) 2027 Tobias Eriksson
  */
 
-#include <errno.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-
 #include "asm.h"
 #include "error.h"
+
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 void parse_line(Lexer *lx)
 {
@@ -21,7 +21,7 @@ void parse_line(Lexer *lx)
 
     if (t.type == TOKEN_LABEL) // Line may start with a label
     {
-        // TODO: save label
+        add_label(lx, &t, 0); // TODO: count address
         t = lexer_next_token(lx);
     }
 

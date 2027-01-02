@@ -7,10 +7,10 @@
  * Copyright (c) 2027 Tobias Eriksson
  */
 
+#include "asm.h"
+
 #include <stddef.h>
 #include <strings.h>
-
-#include "asm.h"
 
 // TODO: known so far, update as ISA evolves
 static const Instr instrs[] = {

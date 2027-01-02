@@ -8,15 +8,15 @@
  * Copyright (c) 2027 Tobias Eriksson
  */
 
+#include "asm.h"
+#include "error.h"
+
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#include "asm.h"
-#include "error.h"
 
 // TODO: Fix current limitations
 // - Doesn't accept anything than base 10 numbers

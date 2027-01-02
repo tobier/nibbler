@@ -68,3 +68,21 @@ typedef struct
 const Instr *find_instr(const char *name);
 
 #pragma endregion
+
+#pragma region Memory
+
+extern uint16_t address_count;
+
+#define MAX_LABELS 512
+
+typedef struct
+{
+    char name[TOKEN_NAME_MAX_LENGTH];
+    int  address;
+    int  line_no;
+} Label;
+
+const Label *find_label(const char *name);
+void add_label(const Lexer *lx, const Token *token, int address);
+
+#pragma endregion

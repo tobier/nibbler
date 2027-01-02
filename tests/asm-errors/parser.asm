@@ -4,7 +4,10 @@
 label1: label2:
 
 ; Instruction with expected operand
-ADI
+label: ADI
 
 ; Unknown Instruction
 LOL
+
+; Define label again
+label: HLT

@@ -7,13 +7,12 @@
  * Copyright (c) 2027 Tobias Eriksson
  */
 
-#include <stdarg.h>
-#include <stdbool.h>
-#include <stdio.h>
-#include <string.h>
-
 #include "asm.h"
 #include "error.h"
+
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
 
 int error_count = 0;
 
@@ -58,6 +57,21 @@ void error_number_out_of_range(const Lexer *lx, const Token *t)
 void error_unknown_instr(const Lexer *lx, const Token *t)
 {
     on_error(lx, t->offset, "unknown instruction %s", t->name);
+}
+
+void error_label_already_exists(const Lexer *lx, const Token *t, const Label *l)
+{
+    on_error(lx, t->offset, "label '%s' ($%03X) already defined on line %d", l->name, l->address, l->line_no);
+}
+
+void error_label_not_found(const Lexer *lx, const Token *t)
+{
+
+}
+
+void error_label_limit_reached(const Lexer *lx, const Token *t)
+{
+
 }
 
 void error_unexpected(const Lexer *lx, const Token *t, const char *expected)
