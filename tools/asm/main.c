@@ -21,7 +21,7 @@ void parse_line(Lexer *lx)
 
     if (t.type == TOKEN_LABEL) // Line may start with a label
     {
-        add_label(lx, &t, 0); // TODO: count address
+        add_label(lx, &t, address_count);
         t = lexer_next_token(lx);
     }
 
@@ -53,8 +53,11 @@ void parse_line(Lexer *lx)
             return;
         }
 
-        // TODO: validate operands, check labels etc
+        // TODO: validate operands
     }
+
+    // Increment the address
+    address_count += format_length(instr->format);
 
     t = lexer_next_token(lx);
     if (t.type != TOKEN_END)

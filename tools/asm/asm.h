@@ -73,6 +73,8 @@ const Instr *find_instr(const char *name);
 
 extern uint16_t address_count;
 
+int format_length(const Format f);
+
 #define MAX_LABELS 512
 
 typedef struct

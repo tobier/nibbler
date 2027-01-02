@@ -19,6 +19,18 @@ static size_t label_count = 0;
 
 uint16_t address_count = 0;
 
+int format_length(const Format f)
+{
+    switch (f)
+    {
+        case FMT_IMM4:
+        case FMT_OPR:   return 2;
+        case FMT_ABS12:
+        case FMT_REL8:  return 4;
+    }
+    return 0;
+}
+
 const Label *find_label(const char *name)
 {
     for (size_t i = 0; i < label_count; i++) {
