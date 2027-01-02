@@ -36,13 +36,30 @@ void parse_line(Lexer *lx)
         return;
     }
 
-    // TODO: verify a valid instruction, for now let's just get the operand
-    t = lexer_next_token(lx);
-
-    if (t.type != TOKEN_NUMBER && t.type != TOKEN_NAME)
+    const Instr* instr = find_instr(t.name);
+    if (!instr)
     {
-        error_unexpected(lx, &t, "an operand");
+        error_unknown_instr(lx, &t);
         return;
+    }
+
+    if (instr->format != FMT_OPR)
+    {
+        t = lexer_next_token(lx);
+
+        if (t.type != TOKEN_NUMBER && t.type != TOKEN_NAME)
+        {
+            error_unexpected(lx, &t, "an operand");
+            return;
+        }
+
+        // TODO: validate operands, check labels etc
+    }
+
+    t = lexer_next_token(lx);
+    if (t.type != TOKEN_END)
+    {
+        error_unexpected(lx, &t, "end of line");
     }
 }
 

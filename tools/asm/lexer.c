@@ -43,14 +43,14 @@ Token lexer_next_token(Lexer *lx)
             p++;
         
         size_t len = (size_t)(p - start);
-        if (len >= sizeof token.text)
+        if (len >= sizeof token.name)
         {
             error_name_too_long(lx, &token);
         } 
         else
         {
-            memcpy(token.text, start, len);
-            token.text[len] = '\0';
+            memcpy(token.name, start, len);
+            token.name[len] = '\0';
             token.type = TOKEN_NAME;
 
             if (*p == ':') // Is the text a label declaration?

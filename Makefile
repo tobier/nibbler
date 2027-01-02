@@ -1,5 +1,5 @@
 CC     ?= cc
-CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -g
+CFLAGS ?= -std=gnu11 -Wall -Wextra -Wpedantic -g
 
 ifdef DEBUG
 BUILD  := build/debug

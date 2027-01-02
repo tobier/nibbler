@@ -40,23 +40,28 @@ void on_error(const Lexer *lx, int offset, const char *fmt, ...)
     error_count++;
 }
 
-void error_name_too_long(const Lexer *lx, const Token *tok)
+void error_name_too_long(const Lexer *lx, const Token *t)
 {
-    on_error(lx, tok->offset, "name too long, can be at most %d characters", TOKEN_TEXT_MAX_LENGTH - 1);
+    on_error(lx, t->offset, "name too long, can be at most %d characters", TOKEN_NAME_MAX_LENGTH - 1);
 }
 
-void error_invalid_number_format(const Lexer *lx, const Token *tok)
+void error_invalid_number_format(const Lexer *lx, const Token *t)
 {
-    on_error(lx, tok->offset, "invalid number");
+    on_error(lx, t->offset, "invalid number");
 }
 
-void error_number_out_of_range(const Lexer *lx, const Token *tok)
+void error_number_out_of_range(const Lexer *lx, const Token *t)
 {
-    on_error(lx, tok->offset, "number of out range");
+    on_error(lx, t->offset, "number of out range");
 }
 
-void error_unexpected(const Lexer *lx, const Token *tok, const char *expected)
+void error_unknown_instr(const Lexer *lx, const Token *t)
 {
-    if (tok->type != TOKEN_ERROR)
-        on_error(lx, tok->offset, "expected %s", expected);
+    on_error(lx, t->offset, "unknown instruction %s", t->name);
+}
+
+void error_unexpected(const Lexer *lx, const Token *t, const char *expected)
+{
+    if (t->type != TOKEN_ERROR)
+        on_error(lx, t->offset, "expected %s", expected);
 }
